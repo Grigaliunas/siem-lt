@@ -67,7 +67,7 @@ export default function Home() {
 
       <section className="sources section-wrap">
         <div className="source-shot"><Image src="/screens/feeds-dark.png" width={1264} height={710} alt="SIEM.LT MISP ir RSS srautų valdymo ekranas" /></div>
-        <div className="source-copy"><span className="section-index">05 / ŠALTINIAI</span><h2>Atvira kilmė.<br />Aiški kontrolė.</h2><p>Įtrauktas visas oficialus MISP OSINT sąrašas. Pirmieji trys šaltiniai pažymėti pagal projekto numatytąją konfigūraciją, o likusius galima įjungti vienu paspaudimu.</p><div className="source-list"><span>abuse.ch SSL IPBL</span><span>AlienVault Reputation</span><span>CIRCL OSINT Feed</span><span>+ 85 oficialūs šaltiniai</span></div><p className="small-note">Palaikomi MISP manifest/Event JSON, tiesioginis JSON, CSV ir freetext. RSS kanalus galima be papildomų teisių pridėti, įjungti, išjungti, pašalinti arba importuoti iš OPML.</p></div>
+        <div className="source-copy"><span className="section-index">05 / ŠALTINIAI</span><h2>Atvira kilmė.<br />Aiški kontrolė.</h2><p>Įtrauktas visas oficialus MISP OSINT sąrašas. Pirmieji trys šaltiniai pažymėti pagal projekto numatytąją konfigūraciją, o likusius galima įjungti vienu paspaudimu.</p><div className="source-list"><span>abuse.ch SSL IPBL</span><span>AlienVault Reputation</span><span>Emerging Threats blockrules</span><span>+ 85 oficialūs šaltiniai</span></div><p className="small-note">Palaikomi MISP manifest/Event JSON, tiesioginis JSON, CSV ir freetext. RSS kanalus galima be papildomų teisių pridėti, įjungti, išjungti, pašalinti arba importuoti iš OPML.</p></div>
       </section>
 
       <section className="install section-wrap" id="diegimas">

@@ -9,6 +9,9 @@
   veikianti sistema naudoja viešai žinomą reikšmę ir apie tai nepranešama.
 - Silpnas arba nenustatytas tokenas dabar aptinkamas paleidimo metu, rašomas į
   auditą ir matomas `/api/health` lauke `auth_warning`.
+- Šaltinio klaida nebelieka tuščia: `httpx` timeout išimčių `str()` yra tuščias,
+  todėl skydelyje vietoje priežasties matydavosi tuštuma. Dabar rodomas
+  išimties tipas (pvz. `ConnectTimeout`).
 - Į išeinančias užklausas pridėta `Accept` antraštė. Be jos CISA įspėjimų RSS
   grąžindavo `403 Forbidden`, todėl kanalas niekada neveikdavo.
 - Per didelis arba sugadintas MISP manifesto Event JSON nebenutraukia viso
@@ -19,8 +22,9 @@
 ### Pakeista
 
 - Numatytasis MISP šaltinis „All current domains belonging to known malicious
-  DGAs“ pakeistas į „CIRCL OSINT Feed“. Ankstesnis grąžina Cloudflare `403`
-  bet kokioms antraštėms, todėl naujas diegimas visada rodydavo klaidą.
+  DGAs“ pakeistas į „blockrules of rules.emergingthreats.net“. Ankstesnis
+  grąžina Cloudflare `403` bet kokioms antraštėms, todėl naujas diegimas
+  visada rodydavo klaidą.
 - Versija ir vienodas `User-Agent` sujungti į `app/__init__.py`; anksčiau
   moduliuose buvo skirtingos reikšmės (`SIEM.LT/0.2`, `SIEM.LT/0.3`).
 - `docker-compose.yml` fiksuoja image pavadinimą `siem-lt:0.4.1`.

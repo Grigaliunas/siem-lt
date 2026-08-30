@@ -11,6 +11,7 @@ from app.security import UnsafeUrlError, validate_public_addresses, validate_url
 from app.services import (
     DEFAULT_ACTIVE_MISP,
     NEWS_TRANSLATION_SEPARATOR,
+    _error_text,
     _fetch_misp_feed,
     apply_news_translation,
     classify_indicator,
@@ -38,7 +39,7 @@ class ServiceTests(unittest.TestCase):
     def test_default_misp_feeds_exclude_cloudflare_blocked_source(self):
         feeds = normalize_misp_feeds(ROOT / "app" / "data" / "misp-default-feeds.json")
         active = [feed["name"] for feed in feeds if feed["enabled"]]
-        self.assertIn("CIRCL OSINT Feed", active)
+        self.assertIn("blockrules of rules.emergingthreats.net", active)
         self.assertNotIn("All current domains belonging to known malicious DGAs", active)
 
     def test_oversized_misp_event_is_skipped_without_failing_the_feed(self):
@@ -74,6 +75,12 @@ class ServiceTests(unittest.TestCase):
 
         self.assertFalse(status["ok"])
         self.assertEqual(items, [])
+
+    def test_timeout_errors_are_never_reported_as_empty_text(self):
+        import httpx
+
+        self.assertEqual(_error_text(httpx.ReadTimeout("")), "ReadTimeout")
+        self.assertEqual(_error_text(ValueError("Per didelis atsakymas")), "Per didelis atsakymas")
 
     def test_opml_import_ignores_duplicate_and_unsafe_urls(self):
         opml = """<opml><body>

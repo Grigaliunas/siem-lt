@@ -24,7 +24,7 @@ from .security import UnsafeUrlError, safe_get_bytes, validate_url_syntax
 DEFAULT_ACTIVE_MISP = [
     "abuse.ch SSL IPBL",
     "alienvault reputation generic",
-    "CIRCL OSINT Feed",
+    "blockrules of rules.emergingthreats.net",
 ]
 
 DEFAULT_RSS = [
@@ -333,6 +333,11 @@ def utc_now() -> str:
     return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 
+def _error_text(exc: BaseException) -> str:
+    """httpx timeout išimčių `str()` yra tuščias, todėl liktų nematoma klaida."""
+    return (str(exc).strip() or type(exc).__name__)[:180]
+
+
 async def _fetch_rss_feed(
     client: httpx.AsyncClient,
     semaphore: asyncio.Semaphore,
@@ -371,7 +376,7 @@ async def _fetch_rss_feed(
         status.update({"ok": True, "count": len(items), "last_ok": utc_now()})
         return items, status
     except (httpx.HTTPError, OSError, ValueError) as exc:
-        status.update({"last_error": utc_now(), "error": str(exc)[:180]})
+        status.update({"last_error": utc_now(), "error": _error_text(exc)})
         return [], status
     finally:
         status["duration_ms"] = round((time.monotonic() - started) * 1000)
@@ -506,7 +511,7 @@ async def _fetch_misp_feed(
         status.update({"ok": True, "count": len(indicators), "last_ok": utc_now()})
         return indicators, status
     except (httpx.HTTPError, OSError, ValueError, json.JSONDecodeError) as exc:
-        status.update({"last_error": utc_now(), "error": str(exc)[:180]})
+        status.update({"last_error": utc_now(), "error": _error_text(exc)})
         return [], status
     finally:
         status["duration_ms"] = round((time.monotonic() - started) * 1000)

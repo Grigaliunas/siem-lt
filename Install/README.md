@@ -23,7 +23,7 @@ root filesystem, numestomis Linux capabilities ir CPU / RAM / PID ribomis.
 ## Kas veikia
 
 - 88 oficialių MISP šaltinių katalogas; pirmi trys (abuse.ch SSL IPBL,
-  AlienVault Reputation, CIRCL OSINT Feed) įjungti automatiškai.
+  AlienVault Reputation, Emerging Threats compromised-ips) įjungti automatiškai.
 - MISP `manifest.json` + Event JSON, tiesioginis MISP JSON, CSV ir freetext
   formatų parsavimas.
 - IOC deduplikacija, severity/confidence, šaltinių sujungimas, CSV ir STIX 2.1
@@ -86,7 +86,7 @@ MISP ir AI keičiančioms užklausoms reikia `X-SIEM-Token` arba
 docker compose exec -T siem-lt python -m unittest discover -s tests -v
 ```
 
-25 testai, visi be tinklo prieigos. Testuojami MISP parseris ir manifest
+26 testai, visi be tinklo prieigos. Testuojami MISP parseris ir manifest
 įvykių praleidimas, IOC eksportas, OPML ribos, SSRF, API tokeno stiprumas,
 security headers, feed CRUD, RSS intervalas, AI rakto patikra ir paslapčių
 nepersistavimas.
