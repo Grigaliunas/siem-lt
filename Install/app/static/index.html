@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="lt" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0d0c" />
+    <meta name="description" content="SIEM.LT – lietuviškas kibernetinių grėsmių stebėjimo skydelis." />
+    <title>SIEM.LT — Saugos operacijų centras</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#stebesena" aria-label="SIEM.LT pradžia">
+          <span class="brand-mark"><i></i><i></i><i></i></span>
+          <span>SIEM<span>.LT</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Pagrindinė navigacija">
+          <button class="nav-item active" data-view="dashboard"><span class="nav-dot"></span>Stebėsena</button>
+          <button class="nav-item" data-view="feeds"><span class="nav-dot"></span>Srautai</button>
+          <button class="nav-item" data-view="radar"><span class="nav-dot"></span>Radaras</button>
+          <button class="nav-item" data-view="settings"><span class="nav-dot"></span>Nustatymai</button>
+        </nav>
+        <div class="top-actions">
+          <div class="system-status" id="system-status" title="Sistemos būsena"><span></span><b id="system-status-label">Tikrinama</b></div>
+          <time id="clock">--:--:--</time>
+          <button class="icon-button" id="theme-toggle" type="button" aria-label="Keisti spalvų režimą">
+            <span class="theme-sun">◌</span><span class="theme-moon">◐</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="view active" id="view-dashboard" aria-label="Stebėsena">
+          <div class="data-mode-banner demo" id="data-mode-banner" role="status" aria-live="polite"><b>MISP ŽEMĖLAPIS</b><span>Laukiama MISP IP geolokacijos duomenų.</span></div>
+          <div class="monitor-grid">
+            <section class="panel map-panel">
+              <div class="map-toolbar">
+                <div>
+                  <p class="eyebrow"><span class="live-pulse"></span>MISP IP GEOLOKACIJA · <b id="map-mode-badge">LAUKIAMA</b></p>
+                  <h1>GRĖSMIŲ ŽEMĖLAPIS</h1>
+                </div>
+                <div class="map-controls">
+                  <label class="country-filter">ŠALIS<select id="map-country-filter" aria-label="Filtruoti MISP IP pagal šalį"><option value="all">VISOS</option></select></label>
+                  <div class="scope-switch" role="group" aria-label="Žemėlapio sritis">
+                    <button class="active" data-scope="world">VISUR</button>
+                    <button data-scope="eu">EU</button>
+                    <button data-scope="lt">LT</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="map-stage">
+                <canvas id="attack-map" tabindex="0" aria-label="MISP IP indikatorių geografinis žemėlapis"></canvas>
+                <div class="sr-only" id="attack-alternative">Žemėlapis kraunamas. Įvykiai bus pateikti tekstiniu sąrašu.</div>
+                <div class="map-scanline" aria-hidden="true"></div>
+                <div class="map-metrics">
+                  <article><span>MISP IP IOC</span><strong id="metric-events">—</strong><small id="metric-ip-types">IP indikatoriai</small></article>
+                  <article><span>GEOLOKUOTA</span><strong id="metric-threats">—</strong><small class="danger" id="metric-critical">— šalių</small></article>
+                  <article><span>MISP REŽIMAS</span><strong id="metric-mode">—</strong><small id="metric-updated">neatnaujinta</small></article>
+                </div>
+                <div class="map-tooltip" id="map-tooltip" role="status" aria-live="polite" hidden></div>
+                <div class="map-legend">
+                  <span><i class="critical"></i>Kritinė</span>
+                  <span><i class="high"></i>Aukšta</span>
+                  <span><i class="medium"></i>Vidutinė</span>
+                </div>
+                <div class="map-caption" id="map-caption"><b>VISAS PASAULIS</b><span>Spalva = MISP IOC rizika</span></div>
+              </div>
+              <div class="attack-ticker">
+                <span class="ticker-label">MISP IP</span>
+                <div class="ticker-content"><b id="ticker-country">Laukiama</b><span id="ticker-type">Geolokacija ruošiama</span><code id="ticker-time">—</code></div>
+                <button type="button" id="pause-map" aria-label="Pristabdyti žemėlapį">Ⅱ</button>
+              </div>
+            </section>
+
+            <aside class="panel radar-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">SIGNALŲ SANTRAUKA</p>
+                  <h2>KIBERNETINIO<br />SAUGUMO RADARAS</h2>
+                </div>
+                <button class="icon-button refresh-button" id="refresh-rss" aria-label="Atnaujinti RSS">↻</button>
+              </div>
+              <div class="radar-score">
+                <div class="risk-gauge"><strong id="risk-score">—</strong><span>RIZIKOS<br />INDEKSAS</span></div>
+                <div class="risk-bars"><i></i><i></i><i></i><i></i><i></i><small>PADIDĖJĘS</small></div>
+              </div>
+              <div class="news-list" id="news-list" aria-live="polite"></div>
+              <button class="text-button" data-view-target="radar">Atverti visą radarą <span>↗</span></button>
+            </aside>
+
+            <section class="panel misp-panel">
+              <div class="misp-title">
+                <div class="misp-glyph"><span></span><span></span><span></span></div>
+                <div><p class="eyebrow">GRĖSMIŲ ŽVALGYBA</p><h2>MISP <small>TOP 5</small></h2></div>
+                <div class="misp-live"><span></span><b id="active-misp-count">3</b> aktyvūs šaltiniai</div>
+              </div>
+              <div class="misp-list" id="misp-list"></div>
+              <button class="icon-button" id="sync-misp" aria-label="Sinchronizuoti MISP">↻</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="view content-view" id="view-feeds" aria-label="Srautų valdymas">
+          <header class="page-heading">
+            <div><p class="eyebrow">DUOMENŲ ŠALTINIAI</p><h1>Srautų valdymas</h1><p>Pasirinkite, kurie signalai formuoja jūsų organizacijos situacijos vaizdą.</p></div>
+            <div class="heading-stat"><span>Aktyvūs šaltiniai</span><strong id="feed-total-active">—</strong></div>
+          </header>
+
+          <div class="settings-grid">
+            <section class="settings-card wide">
+              <div class="card-header">
+                <div><span class="number-label">01</span><h2>MISP šaltiniai</h2><p>Oficialus MISP OSINT sąrašas. Pirmi trys šaltiniai įjungti automatiškai.</p></div>
+                <div class="feed-actions"><a class="export-button" href="/api/misp/export?format=csv">Eksportuoti CSV</a><a class="export-button" href="/api/misp/export?format=stix">Eksportuoti STIX 2.1</a><label class="search-box"><span>⌕</span><input id="misp-search" type="search" placeholder="Ieškoti tarp MISP šaltinių" /></label></div>
+              </div>
+              <div class="feed-table-head"><span>ŠALTINIS</span><span>TEIKĖJAS</span><span>FORMATAS</span><span>BŪSENA</span></div>
+              <div class="feed-checklist" id="misp-feed-list"></div>
+            </section>
+
+            <section class="settings-card">
+              <div class="card-header compact"><div><span class="number-label">02</span><h2>Pridėti MISP</h2></div></div>
+              <p class="notice"><b>Palaikoma.</b> MISP JSON su `manifest.json`, tiesioginis MISP JSON, CSV ir freetext IOC sąrašai.</p>
+              <form id="misp-form" class="stack-form">
+                <label>Pavadinimas<input name="name" required placeholder="Organizacijos MISP" /></label>
+                <label>Teikėjas<input name="provider" placeholder="Organizacija" /></label>
+                <label>Šaltinio URL<input name="url" required type="url" placeholder="https://misp.example/feed" /></label>
+                <label>Formatas<select name="format"><option value="misp">MISP JSON</option><option value="csv">CSV</option><option value="freetext">Freetext</option></select></label>
+                <button class="primary-button" type="submit">Pridėti MISP šaltinį <span>＋</span></button>
+              </form>
+            </section>
+
+            <section class="settings-card wide">
+              <div class="card-header">
+                <div><span class="number-label">03</span><h2>RSS kanalai</h2><p>Naujienos, pažeidžiamumai ir incidentai, verčiami į lietuvių kalbą.</p></div>
+                <label class="import-button">Importuoti OPML<input id="opml-input" type="file" accept=".opml,.xml,text/xml" /></label>
+              </div>
+              <div class="rss-config-list" id="rss-feed-list"></div>
+            </section>
+
+            <section class="settings-card">
+              <div class="card-header compact"><div><span class="number-label">04</span><h2>Pridėti RSS</h2></div></div>
+              <form id="rss-form" class="stack-form">
+                <label>Pavadinimas<input name="name" required placeholder="Saugumo naujienos" /></label>
+                <label>Kategorija<select name="category"><option>Lietuva</option><option>Europa</option><option>Pasaulis</option><option>Pažeidžiamumai</option><option>Analizė</option></select></label>
+                <label>RSS URL<input name="url" required type="url" placeholder="https://example.com/feed.xml" /></label>
+                <button class="primary-button" type="submit">Pridėti RSS kanalą <span>＋</span></button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view content-view" id="view-radar" aria-label="Kibernetinio saugumo radaras">
+          <header class="page-heading radar-page-heading">
+            <div><p class="eyebrow">2026 · TIESIOGINĖ SANTRAUKA</p><h1>Kibernetinio saugumo radaras</h1><p>Trumpa, veiksmais paremta Lietuvos ir pasaulio kibernetinių signalų apžvalga.</p></div>
+            <div class="radar-date"><span id="radar-date">2026-08-02</span><b>LT</b></div>
+          </header>
+          <div class="radar-tools"><label><span>PAIEŠKA</span><input id="radar-search" type="search" placeholder="Ieškoti naujienose" /></label><label><span>RIZIKA</span><select id="radar-severity"><option value="all">Visos</option><option value="critical">Kritinė</option><option value="high">Aukšta</option><option value="medium">Vidutinė</option></select></label></div>
+          <div class="radar-overview">
+            <article class="risk-card critical"><span>KRITINĖ</span><strong id="count-critical">01</strong><p>Reikia vertinti nedelsiant</p></article>
+            <article class="risk-card high"><span>AUKŠTA</span><strong id="count-high">02</strong><p>Prioritetinis stebėjimas</p></article>
+            <article class="risk-card medium"><span>VIDUTINĖ</span><strong id="count-medium">01</strong><p>Stebėti tendenciją</p></article>
+            <article class="risk-card neutral"><span>ŠALTINIAI</span><strong id="count-sources">04</strong><p>Aktyvūs naujienų kanalai</p></article>
+          </div>
+          <div class="radar-story-grid" id="radar-story-grid"></div>
+          <div class="radar-footer-note"><b>Kaip skaityti radarą?</b><p>Spalva nurodo signalo skubumą, o rekomendacija – pirmą saugų veiksmą. Prieš keičiant sistemas visada patikrinkite pirminį šaltinį.</p></div>
+        </section>
+
+        <section class="view content-view" id="view-settings" aria-label="Nustatymai">
+          <header class="page-heading">
+            <div><p class="eyebrow">SISTEMOS KONFIGŪRACIJA</p><h1>Nustatymai</h1><p>Šaltiniai, signalų intervalas ir administratoriaus prieiga.</p></div>
+          </header>
+          <div class="settings-grid ai-grid">
+            <section class="settings-card ai-config wide">
+              <div class="card-header"><div><span class="number-label">AI</span><h2>API raktas</h2><p>Ryšio patikra ir modelio pasirinkimas.</p></div><div id="ai-config-status" class="config-status">Nesukonfigūruota</div></div>
+              <form id="ai-key-form" class="ai-form">
+                <label>Rakto pavadinimas<input name="key_name" autocomplete="off" placeholder="Pvz., OpenAI arba Anthropic" required /></label>
+                <label>API raktas<input name="api_key" type="password" autocomplete="new-password" placeholder="Įrašykite raktą" required /></label>
+                <button class="primary-button" id="test-ai-key" type="submit">Patikrinti ryšį</button>
+              </form>
+              <form id="ai-model-form" class="ai-model-form" hidden>
+                <label>Modelis<select name="model" required></select></label>
+                <button class="secondary-button" type="submit">Naudoti modelį</button>
+              </form>
+              <div class="security-note"><span>⌾</span><p>Raktas laikomas tik veikiančio serverio atmintyje ir naršyklei negrąžinamas.</p></div>
+            </section>
+            <section class="settings-card signal-settings">
+              <div class="card-header"><div><span class="number-label">RSS</span><h2>Signalų santrauka</h2><p>Naudojami tik aktyvūs RSS kanalai.</p></div></div>
+              <form id="rss-interval-form" class="interval-form"><label>Atnaujinti kas (min.)<input name="minutes" type="number" min="1" max="10080" value="180" required /></label><button class="primary-button" type="submit">Išsaugoti</button></form>
+            </section>
+            <section class="settings-card access-card">
+              <div class="card-header"><div><span class="number-label">ADMIN</span><h2>Administratoriaus prieiga</h2><p>Skirta MISP ir AI nustatymams.</p></div><div id="access-status" class="config-status">Neįvestas</div></div>
+              <form id="access-form" class="access-form"><label>SIEM API tokenas<input name="token" type="password" autocomplete="off" placeholder="SIEM_API_TOKEN" /></label><button class="primary-button" type="submit">Išsaugoti sesijai</button><button class="secondary-button" id="clear-token" type="button">Pašalinti</button><button class="secondary-button" id="refresh-all" type="button">Atnaujinti viską</button></form>
+              <div class="health-summary" id="health-summary">Sistemos būsena tikrinama…</div>
+            </section>
+            <section class="settings-card appearance-card">
+              <span class="number-label">UI</span><h2>Išvaizda</h2><p>Spalvų režimas išsaugomas tik šiame įrenginyje.</p>
+              <div class="theme-choice"><button data-theme-choice="dark">Tamsus</button><button data-theme-choice="light">Šviesus</button><button data-theme-choice="system">Sistemos</button></div>
+            </section>
+            <section class="settings-card about-card">
+              <span class="number-label">LT</span><h2>Apie projektą</h2><p>Lokali grėsmių stebėjimo darbo vieta.</p><small>v0.4.0 · dr. Šarūnas Grigaliūnas</small>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+Install/runtime/*
+!Install/runtime/.gitkeep
+Web/node_modules/
+Web/.next/
+Web/.vercel/
+Web/out/
+Web/dist/
+
