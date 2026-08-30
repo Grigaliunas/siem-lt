@@ -9,7 +9,7 @@ Two independent projects, no shared code or tooling:
 - `Install/` — the actual product: FastAPI backend + vanilla-JS dashboard, shipped as a Docker image. Runs locally, bound to `127.0.0.1:8088`.
 - `Web/` — `siem.lt` marketing/presentation site (Next.js 16 App Router, deployed to Vercel, project `siem-lt`).
 
-`ROADMAP.md` / `CHANGELOG.md` / `README.md` at the root describe scope. `update.txt` is a stale August 2026 code review — most of its findings are already fixed; do not treat it as a TODO list.
+`ROADMAP.md` / `CHANGELOG.md` / `README.md` at the root describe scope.
 
 ## Language
 
@@ -36,7 +36,7 @@ uvicorn app.main:app --reload --port 8080  # run without Docker
 
 CI (`.github/workflows/ci.yml`) runs ruff, unittest, and `docker build` for `Install`; `npm ci && npm run lint && npm run build` for `Web`.
 
-Note: `tests/test_services.py` includes a live integration check against `https://danielmiessler.com/feed.rss`, so the suite needs network access.
+The suite is 26 tests and needs no network access — outbound calls are mocked.
 
 ### Web (Next.js)
 
@@ -62,9 +62,11 @@ npm run build     # also what `npm test` runs — there are no unit tests
 
 Both swallow exceptions into `audit()` entries so a single bad feed never kills the loop.
 
-**All outbound fetches must go through `security.safe_get_bytes`.** It re-validates on every redirect hop (max 3, manual — `follow_redirects=False`), enforces `SIEM_MAX_RESPONSE_BYTES` against both `Content-Length` and streamed bytes, and calls `ensure_public_url` → DNS resolve → `validate_public_addresses` (rejects non-global IPs, `localhost`, `.local`/`.internal`/`.localhost`, non-80/443 ports, credentials in URL). Any new URL a user can supply also needs `ensure_public_url` at the API boundary before it is stored. `parse_opml` rejects DTD/entity declarations.
+**All outbound fetches must go through `security.safe_get_bytes`**, with `OUTBOUND_HEADERS` from `app/__init__.py` on every `AsyncClient`. That `Accept` header is load-bearing: CISA's RSS returns `403` without it. Report fetch failures via `_error_text(exc)`, never `str(exc)` — httpx timeout exceptions stringify to `""` and would surface as a blank error.
 
-**Split auth model** (deliberate, per v0.4): `require_admin` (via `X-SIEM-Token` or `Authorization: Bearer`, compared with `hmac.compare_digest`) guards MISP feed CRUD, `/api/refresh`, `/api/misp/sync`, all `/api/ai/*`, and `/api/audit`. RSS feed CRUD, OPML import, `/api/rss/refresh`, and the interval setting are intentionally unauthenticated. An empty `SIEM_API_TOKEN` disables the check entirely (audit actor becomes `local-unlocked`). `tests/test_api.py::test_mutations_require_admin_token` pins this split.
+**`security.safe_get_bytes` details.** It re-validates on every redirect hop (max 3, manual — `follow_redirects=False`), enforces `SIEM_MAX_RESPONSE_BYTES` against both `Content-Length` and streamed bytes, and calls `ensure_public_url` → DNS resolve → `validate_public_addresses` (rejects non-global IPs, `localhost`, `.local`/`.internal`/`.localhost`, non-80/443 ports, credentials in URL). Any new URL a user can supply also needs `ensure_public_url` at the API boundary before it is stored. `parse_opml` rejects DTD/entity declarations.
+
+**Split auth model** (deliberate, per v0.4): `require_admin` (via `X-SIEM-Token` or `Authorization: Bearer`, compared with `hmac.compare_digest`) guards MISP feed CRUD, `/api/refresh`, `/api/misp/sync`, all `/api/ai/*`, and `/api/audit`. RSS feed CRUD, OPML import, `/api/rss/refresh`, and the interval setting are intentionally unauthenticated. An empty `SIEM_API_TOKEN` disables the check entirely (audit actor becomes `local-unlocked`), but `docker-compose.yml` refuses to start without one — there is deliberately no default value. `token_weakness()` flags an empty, short (<16 chars), or well-known token at startup (stderr + audit) and in `/api/health`'s `auth_warning`. `tests/test_api.py::test_mutations_require_admin_token` pins the auth split.
 
 **Module roles:**
 - `services.py` — state persistence, RSS/MISP fetching + parsing, OPML, AI provider calls (`infer_ai_provider` picks OpenAI vs Anthropic from the key name/prefix), batch translation with cache + daily limit + `looks_lithuanian` skip.
@@ -81,8 +83,18 @@ Container hardening in `docker-compose.yml` (read-only rootfs, `cap_drop: ALL`, 
 
 Single static page: `app/page.tsx` (all copy inlined as `capabilities`/`flow` arrays), `app/layout.tsx` (LT metadata + OG), `app/theme-switch.tsx` (the only client component), and `app/globals.css` — one hand-minified stylesheet, no Tailwind, no CSS modules. Screenshots in `public/screens/` are copies of `Install/screenshots/`; refresh both when the dashboard UI changes.
 
-`Web/` contains empty leftover directories (`db/`, `worker/`, `drizzle/`, `tests/`, `build/`, `examples/`, `.openai/`, `app/_sites-preview/`) from an abandoned D1/Cloudflare experiment — they are not part of the build.
+The `#diegimas` section carries the download buttons; `REPO` / `RELEASE_ZIP` constants at the top of `page.tsx` point at <https://github.com/Grigaliunas/siem-lt> and its tagged ZIP, so a version bump must update `RELEASE_ZIP` too.
+
+## Feed reliability
+
+Two things learned from live testing, both easy to regress:
+
+- **Default MISP feeds must be cheap.** `DEFAULT_ACTIVE_MISP` is `abuse.ch SSL IPBL`, `alienvault reputation generic`, and `blockrules of rules.emergingthreats.net`. A clean install then does a full refresh in ~1.1 s with all feeds green. Bambenek DGA was dropped because Cloudflare returns `403` to every header combination. CIRCL OSINT Feed works but pulls ~6 MB per refresh (a 1.4 MB manifest plus multi-MB events) and is too heavy for the `cpus: 1.0` container as a default.
+- **Manifest feeds tolerate bad events.** A single oversized or malformed Event JSON is skipped and counted in the status field `skipped_events`; the feed fails only when no event succeeds. `MISP_EVENT_BUDGET` / `MISP_EVENT_CANDIDATES` bound the work.
+
+Changing `enabled` defaults only affects fresh installs — an existing `runtime/settings.json` keeps its own flags.
+
 
 ## Version bumps
 
-`0.4.0` is duplicated in `Install/app/main.py` (`VERSION`, returned by `/api/health` and set as the FastAPI app version), `Web/package.json`, and as `v0.4` prose in `README.md`, `Install/README.md`, `Web/app/page.tsx`, and `Web/app/layout.tsx`. Update all of them together, plus a `CHANGELOG.md` entry in the existing Lithuanian `### Pridėta` / `### Pakeista` format.
+`VERSION` lives once in `Install/app/__init__.py` (it also builds `USER_AGENT`). It is mirrored in `Install/docker-compose.yml` (`image: siem-lt:<v>`), `Web/package.json`, `Web/app/page.tsx` (`RELEASE_ZIP` plus `v0.4.1` prose), `README.md`, and `Install/README.md`. Update all of them together, plus a `CHANGELOG.md` entry in the existing Lithuanian `### Pridėta` / `### Pakeista` format.
