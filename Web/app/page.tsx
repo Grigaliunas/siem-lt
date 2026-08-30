@@ -76,7 +76,7 @@ export default function Home() {
             <a className="button primary" href={REPO} target="_blank" rel="noopener noreferrer">Atsisiųsti iš GitHub <span>↗</span></a>
             <a className="button ghost" href={RELEASE_ZIP}>v0.4.1 · .zip archyvas</a>
           </div>
-          <p className="download-note">Visas kodas ir Docker konfigūracija — vienoje repozitorijoje. Konteineris pasiekiamas tik iš <code>127.0.0.1</code>, veikia kaip non-root su read-only failų sistema. AI raktai į nustatymų failą nerašomi.</p></div>
+          <p className="download-note">Visas kodas ir Docker konfigūracija — vienoje repozitorijoje, MIT licencija. Konteineris pasiekiamas tik iš <code>127.0.0.1</code>, veikia kaip non-root su read-only failų sistema. AI raktai į nustatymų failą nerašomi.</p></div>
         <div className="terminal" aria-label="SIEM.LT paleidimo komandos"><div><i /><i /><i /><span>terminalas — siem.lt</span></div><pre><code><em># 01 · atsisiųsti</em>{"\n"}git clone {REPO}.git{"\n"}cd siem-lt/Install{"\n\n"}<em># 02 · konfigūracija</em>{"\n"}cp .env.example .env{"\n\n"}<em># 03 · administratoriaus tokenas</em>{"\n"}echo &quot;SIEM_API_TOKEN=$(openssl rand -hex 32)&quot; &gt;&gt; .env{"\n\n"}<em># 04 · paleisti</em>{"\n"}docker compose up --build -d{"\n\n"}<b>✓ SIEM.LT veikia → localhost:8088</b></code></pre></div>
       </section>
 

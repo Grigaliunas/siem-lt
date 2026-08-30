@@ -14,4 +14,6 @@ Sigma koreliacija, alertai, case management ir SOAR numatyti tolesniems leidimam
 
 Vieša svetainė: <https://siem.lt>
 
+Licencija: [MIT](./LICENSE)
+
 Autorius: dr. Šarūnas Grigaliūnas · forall@tuta.com
